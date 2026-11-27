@@ -6,6 +6,7 @@ using backend_bicigo.Iam.Domain.Repositories;
 using backend_bicigo.Iam.Interfaces.REST.Resources;
 using backend_bicigo.Iam.Interfaces.REST.Transform;
 using backend_bicigo.Shared.Domain.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend_bicigo.Iam.Interfaces.REST;
@@ -14,11 +15,11 @@ namespace backend_bicigo.Iam.Interfaces.REST;
 ///     Users controller: POST /users, GET /users, GET /users/{id}, PATCH /users/{id}, DELETE /users/{id}.
 /// </summary>
 /// <remarks>
-///     GET /users?email= returns an array (empty when none) to mirror json-server and the frontend
-///     IamApi.login filter behaviour.
+///     GET /users?email= returns an array (empty when none). Login is POST /api/v1/tokens with server-side verification.
 /// </remarks>
 [ApiController]
 [Route("api/v1/[controller]")]
+[Authorize]
 [Produces(MediaTypeNames.Application.Json)]
 public class UsersController : ControllerBase
 {
@@ -43,9 +44,10 @@ public class UsersController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>POST /users — register.</summary>
+    /// <summary>POST /users — register. Anonymous, same as learning-center-platform POST /api/v1/users.</summary>
     /// <param name="resource">The create payload.</param>
     [HttpPost]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(UserResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -113,7 +115,6 @@ public class UsersController : ControllerBase
         if (user is null) return NotFound();
         user.ApplyUpdate(new UpdateUserCommand(
             Email: resource.Email,
-            Password: resource.Password,
             Username: resource.Username,
             PhoneNumber: resource.PhoneNumber,
             Plan: resource.Plan,

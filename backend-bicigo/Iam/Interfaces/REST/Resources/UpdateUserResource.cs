@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace backend_bicigo.Iam.Interfaces.REST.Resources;
+﻿namespace backend_bicigo.Iam.Interfaces.REST.Resources;
 
 /// <summary>
 ///     PATCH payload for /users/:id (updateProfile).
@@ -9,9 +7,6 @@ public sealed class UpdateUserResource
 {
     /// <summary>E-mail.</summary>
     public string? Email { get; set; }
-
-    /// <summary>Password.</summary>
-    public string? Password { get; set; }
 
     /// <summary>Display name.</summary>
     public string? Username { get; set; }

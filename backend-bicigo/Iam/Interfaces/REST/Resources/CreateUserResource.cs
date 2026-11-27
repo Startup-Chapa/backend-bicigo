@@ -12,7 +12,7 @@ public sealed class CreateUserResource
     [EmailAddress(ErrorMessage = "InvalidEmail")]
     public string Email { get; set; } = string.Empty;
 
-    /// <summary>Plain-text password (mock).</summary>
+    /// <summary>Plain-text password input; stored as a hash.</summary>
     [Required(ErrorMessage = "RequiredPassword")]
     public string Password { get; set; } = string.Empty;
 
