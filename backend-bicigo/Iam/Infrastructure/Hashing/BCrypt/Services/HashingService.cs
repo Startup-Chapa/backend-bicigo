@@ -11,13 +11,13 @@ public class HashingService : IHashingService
     public string HashPassword(string password)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(password);
-        return BCrypt.Net.BCrypt.HashPassword(password);
+        return global::BCrypt.Net.BCrypt.HashPassword(password);
     }
 
     /// <inheritdoc />
     public bool VerifyPassword(string password, string passwordHash)
     {
         if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(passwordHash)) return false;
-        return BCrypt.Net.BCrypt.Verify(password, passwordHash);
+        return global::BCrypt.Net.BCrypt.Verify(password, passwordHash);
     }
 }
