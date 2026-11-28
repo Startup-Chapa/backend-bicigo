@@ -1,7 +1,7 @@
 namespace backend_bicigo.Iam.Interfaces.REST.Resources;
 
 /// <summary>
-///     Response payload for successful JWT issuance. Password/PasswordHash are never included.
+///     Response payload for successful JWT issuance. Password is never included.
 /// </summary>
 public sealed class AuthenticatedUserResource
 {

@@ -11,7 +11,6 @@ using backend_bicigo.Iam.Application.Internal.OutboundServices;
 using backend_bicigo.Iam.Application.Internal.QueryServices;
 using backend_bicigo.Iam.Application.Services;
 using backend_bicigo.Iam.Domain.Repositories;
-using backend_bicigo.Iam.Infrastructure.Hashing.BCrypt.Services;
 using backend_bicigo.Iam.Infrastructure.Persistence.EFC.Repositories;
 using backend_bicigo.Iam.Infrastructure.Tokens.Jwt.Configuration;
 using backend_bicigo.Iam.Infrastructure.Tokens.Jwt.Services;
@@ -88,7 +87,6 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserCommandService, UserCommandService>();
 builder.Services.AddScoped<IUserQueryService, UserQueryService>();
-builder.Services.AddScoped<IHashingService, HashingService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 // Billing
@@ -119,7 +117,7 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 
     // Seeding is separate from schema migrations.
-    DatabaseSeeder.Seed(db, scope.ServiceProvider.GetRequiredService<IHashingService>());
+    DatabaseSeeder.Seed(db);
 }
 
 // Schema is managed exclusively by EF Core Migrations; no raw CREATE TABLE SQL here.

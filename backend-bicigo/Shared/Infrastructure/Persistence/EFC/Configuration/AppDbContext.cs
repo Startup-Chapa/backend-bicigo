@@ -36,7 +36,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
         // Iam (2 tables)
         builder.Entity<User>().HasKey(u => u.Id);
         builder.Entity<User>().Property(u => u.Id).IsRequired().ValueGeneratedOnAdd();
-        builder.Entity<User>().Property(u => u.PasswordHash).IsRequired();
+        builder.Entity<User>().Property(u => u.Password).IsRequired();
         builder.Entity<User>().HasIndex(u => u.Email).IsUnique();
 
         builder.Entity<UserNotification>().HasKey(u => u.Id);

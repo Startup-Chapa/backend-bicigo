@@ -4,7 +4,7 @@
 ///     Command to register a new user (POST /users).
 /// </summary>
 /// <param name="Email">User e-mail (required, unique).</param>
-/// <param name="Password">Plain-text password input; stored as a hash, never persisted in clear text.</param>
+/// <param name="Password">Password input; stored as provided in this simple prototype.</param>
 /// <param name="Username">Display name.</param>
 /// <param name="PhoneNumber">Phone number (optional).</param>
 /// <param name="Plan">Plan key tarifa|pro (optional, defaults tarifa).</param>

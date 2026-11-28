@@ -12,7 +12,7 @@ public class User : IAuditableEntity
     protected User()
     {
         Email = null!;
-        PasswordHash = null!;
+        Password = null!;
         Username = null!;
         PhoneNumber = string.Empty;
         Plan = "tarifa";
@@ -21,17 +21,14 @@ public class User : IAuditableEntity
     }
 
     /// <summary>Creates a new <see cref="User"/> from a creation command.</summary>
-    /// <param name="command">The creation command. Password is plain-text input; it is not persisted.</param>
-    /// <param name="passwordHash">Hashed password produced by the hashing service.</param>
+    /// <param name="command">The creation command. Password is stored as provided for this simple prototype.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="passwordHash"/> is null or empty.</exception>
-    public User(RegisterUserCommand command, string passwordHash)
+    public User(RegisterUserCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
 
         Email = command.Email;
-        PasswordHash = passwordHash;
+        Password = command.Password;
         Username = command.Username;
         PhoneNumber = command.PhoneNumber ?? string.Empty;
         Plan = command.Plan ?? "tarifa";
@@ -46,8 +43,8 @@ public class User : IAuditableEntity
     /// <summary>User e-mail (unique).</summary>
     public string Email { get; private set; }
 
-    /// <summary>Hashed password. Never exposed in API responses.</summary>
-    public string PasswordHash { get; private set; }
+    /// <summary>Password. Stored as provided for this simple prototype; never exposed in API responses.</summary>
+    public string Password { get; private set; }
 
     /// <summary>Display name.</summary>
     public string Username { get; private set; }
@@ -73,11 +70,11 @@ public class User : IAuditableEntity
     /// <inheritdoc />
     public DateTimeOffset? UpdatedAt { get; set; }
 
-    /// <summary>Updates the stored password hash.</summary>
-    public void UpdatePasswordHash(string passwordHash)
+    /// <summary>Updates the stored password.</summary>
+    public void UpdatePassword(string password)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
-        PasswordHash = passwordHash;
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        Password = password;
     }
 
     /// <summary>Partial update used by PATCH /users/:id (updateProfile).</summary>

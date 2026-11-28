@@ -16,13 +16,11 @@ namespace backend_bicigo.Iam.Application.Internal.CommandServices;
 /// <param name="userRepository">Repository for user data.</param>
 /// <param name="unitOfWork">Unit of work for transaction scope.</param>
 /// <param name="logger">Logger for diagnostics.</param>
-/// <param name="hashingService">Password hashing service.</param>
 /// <param name="tokenService">JWT token service.</param>
 public class UserCommandService(
     IUserRepository userRepository,
     IUnitOfWork unitOfWork,
     ILogger<UserCommandService> logger,
-    IHashingService hashingService,
     ITokenService tokenService) : IUserCommandService
 {
     /// <inheritdoc />
@@ -37,7 +35,7 @@ public class UserCommandService(
 
         try
         {
-            var user = new User(command, hashingService.HashPassword(command.Password));
+            var user = new User(command);
             await userRepository.AddAsync(user, cancellationToken);
             await unitOfWork.CompleteAsync(cancellationToken);
             return new Result<User, CreateUserError>.Success(user);
@@ -72,7 +70,7 @@ public class UserCommandService(
     public async Task<Result<(User User, string Token), SignInError>> Handle(SignInCommand command, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.FindByEmailFirstAsync(command.Email, cancellationToken);
-        if (user is null || !hashingService.VerifyPassword(command.Password, user.PasswordHash))
+        if (user is null || !string.Equals(command.Password, user.Password, StringComparison.Ordinal))
             return new Result<(User User, string Token), SignInError>.Failure(SignInError.InvalidCredentials);
 
         var token = tokenService.GenerateToken(user);

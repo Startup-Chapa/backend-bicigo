@@ -2,7 +2,7 @@
 
 /// <summary>
 ///     Response payload for User (matches db.json/users shape used by UserAssembler).
-///     Password/PasswordHash are never exposed.
+///     Password is never exposed.
 /// </summary>
 public sealed class UserResource
 {

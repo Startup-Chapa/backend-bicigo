@@ -458,10 +458,10 @@ namespace backend_bicigo.Shared.Infrastructure.Persistence.EFC.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("location");
 
-                    b.Property<string>("PasswordHash")
+                    b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("longtext")
-                        .HasColumnName("password_hash");
+                        .HasColumnName("password");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()

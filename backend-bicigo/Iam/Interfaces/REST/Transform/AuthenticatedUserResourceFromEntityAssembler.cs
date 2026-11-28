@@ -8,7 +8,7 @@ namespace backend_bicigo.Iam.Interfaces.REST.Transform;
 /// </summary>
 public static class AuthenticatedUserResourceFromEntityAssembler
 {
-    /// <summary>Assembles the authenticated-user resource. Password/PasswordHash are not included.</summary>
+    /// <summary>Assembles the authenticated-user resource. Password is not included.</summary>
     public static AuthenticatedUserResource ToResourceFromEntity(User entity, string token) => new()
     {
         Id = entity.Id,

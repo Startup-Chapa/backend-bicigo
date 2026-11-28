@@ -350,7 +350,7 @@ namespace backend_bicigo.Shared.Infrastructure.Persistence.EFC.Migrations
                     id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
                     email = table.Column<string>(type: "varchar(255)", nullable: false),
-                    password_hash = table.Column<string>(type: "longtext", nullable: false),
+                    password = table.Column<string>(type: "longtext", nullable: false),
                     username = table.Column<string>(type: "longtext", nullable: false),
                     phone_number = table.Column<string>(type: "longtext", nullable: false),
                     plan = table.Column<string>(type: "longtext", nullable: false),
