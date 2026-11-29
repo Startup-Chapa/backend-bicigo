@@ -1,4 +1,5 @@
 ﻿using backend_bicigo.Iam.Application.Errors;
+using backend_bicigo.Iam.Application.Internal.OutboundServices;
 using backend_bicigo.Iam.Application.Services;
 using backend_bicigo.Iam.Domain.Model.Aggregates;
 using backend_bicigo.Iam.Domain.Model.Commands;
@@ -10,15 +11,17 @@ using Microsoft.EntityFrameworkCore;
 namespace backend_bicigo.Iam.Application.Internal.CommandServices;
 
 /// <summary>
-///     Application service handling user registration with duplicate-e-mail detection.
+///     Application service handling user registration, duplicate-e-mail detection, and JWT sign-in.
 /// </summary>
 /// <param name="userRepository">Repository for user data.</param>
 /// <param name="unitOfWork">Unit of work for transaction scope.</param>
 /// <param name="logger">Logger for diagnostics.</param>
+/// <param name="tokenService">JWT token service.</param>
 public class UserCommandService(
     IUserRepository userRepository,
     IUnitOfWork unitOfWork,
-    ILogger<UserCommandService> logger) : IUserCommandService
+    ILogger<UserCommandService> logger,
+    ITokenService tokenService) : IUserCommandService
 {
     /// <inheritdoc />
     public async Task<Result<User, CreateUserError>> Handle(RegisterUserCommand command, CancellationToken cancellationToken = default)
@@ -61,6 +64,17 @@ public class UserCommandService(
             logger.LogError(ex, "Unexpected error creating user: {Email}", command.Email);
             return new Result<User, CreateUserError>.Failure(CreateUserError.UnexpectedError);
         }
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<(User User, string Token), SignInError>> Handle(SignInCommand command, CancellationToken cancellationToken = default)
+    {
+        var user = await userRepository.FindByEmailFirstAsync(command.Email, cancellationToken);
+        if (user is null || !string.Equals(command.Password, user.Password, StringComparison.Ordinal))
+            return new Result<(User User, string Token), SignInError>.Failure(SignInError.InvalidCredentials);
+
+        var token = tokenService.GenerateToken(user);
+        return new Result<(User User, string Token), SignInError>.Success((user, token));
     }
 
     private static bool IsDuplicateKeyViolation(DbUpdateException exception)

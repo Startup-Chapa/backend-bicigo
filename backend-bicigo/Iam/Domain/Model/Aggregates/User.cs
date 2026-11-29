@@ -6,10 +6,6 @@ namespace backend_bicigo.Iam.Domain.Model.Aggregates;
 /// <summary>
 ///     User aggregate. Mirrors <c>iam/domain/model/user.entity.js</c> and <c>db.json/users</c>.
 /// </summary>
-/// <remarks>
-///     Fields (db.json): id, email, password, username, phoneNumber, plan (tarifa|pro), balance, role, location.
-///     Password is stored in plain text only to stay compatible with the frontend mock (GET /users?email= + client filter).
-/// </remarks>
 public class User : IAuditableEntity
 {
     /// <summary>Protected parameterless constructor for EF Core.</summary>
@@ -25,11 +21,12 @@ public class User : IAuditableEntity
     }
 
     /// <summary>Creates a new <see cref="User"/> from a creation command.</summary>
-    /// <param name="command">The creation command.</param>
+    /// <param name="command">The creation command. Password is stored as provided for this simple prototype.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
     public User(RegisterUserCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         Email = command.Email;
         Password = command.Password;
         Username = command.Username;
@@ -46,7 +43,7 @@ public class User : IAuditableEntity
     /// <summary>User e-mail (unique).</summary>
     public string Email { get; private set; }
 
-    /// <summary>Plain-text password (mock compatible with db.json; do not use in production).</summary>
+    /// <summary>Password. Stored as provided for this simple prototype; never exposed in API responses.</summary>
     public string Password { get; private set; }
 
     /// <summary>Display name.</summary>
@@ -73,14 +70,20 @@ public class User : IAuditableEntity
     /// <inheritdoc />
     public DateTimeOffset? UpdatedAt { get; set; }
 
-    /// <summary>Partial update used by PATCH /users/:id (updateProfile in frontend).</summary>
+    /// <summary>Updates the stored password.</summary>
+    public void UpdatePassword(string password)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        Password = password;
+    }
+
+    /// <summary>Partial update used by PATCH /users/:id (updateProfile).</summary>
     /// <param name="command">The update command.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
     public void ApplyUpdate(UpdateUserCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
         if (!string.IsNullOrWhiteSpace(command.Email)) Email = command.Email.Trim().ToLowerInvariant();
-        if (!string.IsNullOrWhiteSpace(command.Password)) Password = command.Password;
         if (!string.IsNullOrWhiteSpace(command.Username)) Username = command.Username;
         if (command.PhoneNumber is not null) PhoneNumber = command.PhoneNumber;
         if (!string.IsNullOrWhiteSpace(command.Plan)) Plan = command.Plan;

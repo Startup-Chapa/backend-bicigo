@@ -1,9 +1,8 @@
-﻿using System.Text.Json.Serialization;
-
-namespace backend_bicigo.Iam.Interfaces.REST.Resources;
+﻿namespace backend_bicigo.Iam.Interfaces.REST.Resources;
 
 /// <summary>
 ///     Response payload for User (matches db.json/users shape used by UserAssembler).
+///     Password is never exposed.
 /// </summary>
 public sealed class UserResource
 {
@@ -12,10 +11,6 @@ public sealed class UserResource
 
     /// <summary>User e-mail.</summary>
     public string Email { get; set; } = string.Empty;
-
-    /// <summary>Plain-text password (mock).</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public string Password { get; set; } = string.Empty;
 
     /// <summary>Display name.</summary>
     public string Username { get; set; } = string.Empty;

@@ -5,7 +5,6 @@
 /// </summary>
 public record UpdateUserCommand(
     string? Email = null,
-    string? Password = null,
     string? Username = null,
     string? PhoneNumber = null,
     string? Plan = null,
