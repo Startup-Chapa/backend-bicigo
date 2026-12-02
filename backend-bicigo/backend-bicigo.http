@@ -46,3 +46,51 @@ Content-Type: application/json
   "type": "CARD",
   "isDefault": true
 }
+
+### ===================== IAM / JWT =====================
+
+### Sign in as USER (stores the token for the next requests)
+POST {{host}}/api/v1/tokens
+Content-Type: application/json
+
+{
+  "email": "usuario@bicigo.test",
+  "password": "BiciGO123!"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
+### Who am I (200 with the token)
+GET {{host}}/api/v1/users/me
+Authorization: Bearer {{token}}
+
+### Without token -> 401 problem details
+GET {{host}}/api/v1/users/me
+
+### USER listing all users -> 403 (staff only)
+GET {{host}}/api/v1/users
+Authorization: Bearer {{token}}
+
+### USER trying to promote itself to ADMIN -> 403
+PATCH {{host}}/api/v1/users/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "role": "ADMIN"
+}
+
+### Sign in as OPERATOR (staff)
+POST {{host}}/api/v1/tokens
+Content-Type: application/json
+
+{
+  "email": "operador@bicigo.test",
+  "password": "BiciGO123!"
+}
+
+> {% client.global.set("staffToken", response.body.token); %}
+
+### OPERATOR listing all users -> 200
+GET {{host}}/api/v1/users
+Authorization: Bearer {{staffToken}}

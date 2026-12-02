@@ -1,4 +1,5 @@
 ﻿using backend_bicigo.Iam.Domain.Model.Commands;
+using backend_bicigo.Iam.Domain.Model.ValueObjects;
 using backend_bicigo.Shared.Domain.Model;
 
 namespace backend_bicigo.Iam.Domain.Model.Aggregates;
@@ -16,12 +17,15 @@ public class User : IAuditableEntity
         Username = null!;
         PhoneNumber = string.Empty;
         Plan = "tarifa";
-        Role = "USER";
+        Role = UserRole.User;
         Location = string.Empty;
     }
 
     /// <summary>Creates a new <see cref="User"/> from a creation command.</summary>
-    /// <param name="command">The creation command. Password is stored as provided for this simple prototype.</param>
+    /// <param name="command">
+    ///     The creation command. <c>Password</c> must already be a BCrypt hash
+    ///     (the command service hashes it with <c>IHashingService</c> before creating the user).
+    /// </param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
     public User(RegisterUserCommand command)
     {
@@ -33,7 +37,7 @@ public class User : IAuditableEntity
         PhoneNumber = command.PhoneNumber ?? string.Empty;
         Plan = command.Plan ?? "tarifa";
         Balance = 0m;
-        Role = "USER";
+        Role = UserRole.User; // self-registration can never choose its role
         Location = command.Location ?? string.Empty;
     }
 
@@ -43,7 +47,10 @@ public class User : IAuditableEntity
     /// <summary>User e-mail (unique).</summary>
     public string Email { get; private set; }
 
-    /// <summary>Password. Stored as provided for this simple prototype; never exposed in API responses.</summary>
+    /// <summary>
+    ///     BCrypt password hash; never exposed in API responses.
+    ///     Rows created before hashing was added may still hold plain text: they are re-hashed on the next successful sign-in.
+    /// </summary>
     public string Password { get; private set; }
 
     /// <summary>Display name.</summary>
@@ -70,7 +77,8 @@ public class User : IAuditableEntity
     /// <inheritdoc />
     public DateTimeOffset? UpdatedAt { get; set; }
 
-    /// <summary>Updates the stored password.</summary>
+    /// <summary>Updates the stored password hash.</summary>
+    /// <param name="password">BCrypt hash (never a plain-text password).</param>
     public void UpdatePassword(string password)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(password);
@@ -80,6 +88,7 @@ public class User : IAuditableEntity
     /// <summary>Partial update used by PATCH /users/:id (updateProfile).</summary>
     /// <param name="command">The update command.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when the role is not USER, OPERATOR or ADMIN.</exception>
     public void ApplyUpdate(UpdateUserCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -88,7 +97,7 @@ public class User : IAuditableEntity
         if (command.PhoneNumber is not null) PhoneNumber = command.PhoneNumber;
         if (!string.IsNullOrWhiteSpace(command.Plan)) Plan = command.Plan;
         if (command.Balance.HasValue) Balance = command.Balance.Value;
-        if (!string.IsNullOrWhiteSpace(command.Role)) Role = command.Role;
+        if (!string.IsNullOrWhiteSpace(command.Role)) Role = new UserRole(command.Role).Value;
         if (command.Location is not null) Location = command.Location;
     }
 }

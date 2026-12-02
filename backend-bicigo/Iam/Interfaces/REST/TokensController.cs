@@ -12,7 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend_bicigo.Iam.Interfaces.REST;
 
 /// <summary>
-///     JWT tokens controller: POST /api/v1/tokens. Same scope as learning-center-platform; concentrated in Iam.
+///     JWT tokens controller: POST /api/v1/tokens (StockIA equivalent: POST /api/v1/authentication/sign-in).
+///     Verifies the BCrypt password and returns the user, its role and a JWT (claims sub, email, name, role).
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]")]
