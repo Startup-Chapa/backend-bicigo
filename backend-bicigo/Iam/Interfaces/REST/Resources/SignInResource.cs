@@ -12,7 +12,7 @@ public sealed class SignInResource
     [EmailAddress(ErrorMessage = "InvalidEmail")]
     public string Email { get; set; } = string.Empty;
 
-    /// <summary>Password input; verified against the stored password.</summary>
+    /// <summary>Password input; verified against the stored BCrypt hash.</summary>
     [Required(ErrorMessage = "RequiredPassword")]
     public string Password { get; set; } = string.Empty;
 }

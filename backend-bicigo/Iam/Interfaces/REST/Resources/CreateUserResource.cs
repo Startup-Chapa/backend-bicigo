@@ -12,7 +12,7 @@ public sealed class CreateUserResource
     [EmailAddress(ErrorMessage = "InvalidEmail")]
     public string Email { get; set; } = string.Empty;
 
-    /// <summary>Password input; stored as provided in this simple prototype.</summary>
+    /// <summary>Password input; stored only as a BCrypt hash.</summary>
     [Required(ErrorMessage = "RequiredPassword")]
     public string Password { get; set; } = string.Empty;
 

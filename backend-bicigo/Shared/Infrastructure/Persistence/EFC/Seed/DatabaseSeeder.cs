@@ -3,6 +3,7 @@ using backend_bicigo.Billing.Domain.Model.Aggregates;
 using backend_bicigo.Billing.Domain.Model.Commands;
 using backend_bicigo.Fleet.Domain.Model.Aggregates;
 using backend_bicigo.Fleet.Domain.Model.Commands;
+using backend_bicigo.Iam.Application.Internal.OutboundServices;
 using backend_bicigo.Iam.Domain.Model.Aggregates;
 using backend_bicigo.Iam.Domain.Model.Commands;
 using backend_bicigo.Maintenance.Domain.Model.Aggregates;
@@ -22,15 +23,19 @@ public static class DatabaseSeeder
 {
     /// <summary>Seeds mock data if the tables are empty.</summary>
     /// <param name="context">The database context.</param>
-    public static void Seed(AppDbContext context)
+    /// <param name="hashingService">Hashes the demo passwords (BCrypt), so no plain-text password is stored.</param>
+    public static void Seed(AppDbContext context, IHashingService hashingService)
     {
+        ArgumentNullException.ThrowIfNull(hashingService);
+
         // Users
         User serUser1, serUser2;
         if (!context.Set<User>().Any())
         {
-            serUser1 = new User(new RegisterUserCommand("usuario@bicigo.test", "BiciGO123!", "Usuario Demo", "", "tarifa", "Lima"));
+            var demoPasswordHash = hashingService.HashPassword("BiciGO123!");
+            serUser1 = new User(new RegisterUserCommand("usuario@bicigo.test", demoPasswordHash, "Usuario Demo", "", "tarifa", "Lima"));
             serUser1.ApplyUpdate(new UpdateUserCommand(Balance: 49.97m, Role: "USER"));
-            serUser2 = new User(new RegisterUserCommand("operador@bicigo.test", "BiciGO123!", "Operador Demo", "", "tarifa", "Lima"));
+            serUser2 = new User(new RegisterUserCommand("operador@bicigo.test", demoPasswordHash, "Operador Demo", "", "tarifa", "Lima"));
             serUser2.ApplyUpdate(new UpdateUserCommand(Balance: 0m, Role: "OPERATOR"));
             context.Set<User>().AddRange(serUser1, serUser2);
             context.SaveChanges();

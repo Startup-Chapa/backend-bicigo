@@ -111,6 +111,32 @@ public class BicyclesController : ControllerBase
             return BadRequest("Invalid bicycle fields.");
         }
     }
+    [HttpPost("{id:int}/unlock")]
+    [ProducesResponseType(typeof(BicycleResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UnlockBicycle(int id)
+    {
+        var entity = await _context.Set<Bicycle>().FindAsync(id);
+        if (entity is null) return NotFound();
+
+        var previousBikePointId = entity.CurrentBikePointId;
+
+        if (!entity.Unlock())
+        {
+            _logger.LogWarning("Bicycle {Id} cannot be unlocked. Status: {Status}", id, entity.Status);
+            return Conflict($"Bicycle is not available. Current status: {entity.Status}.");
+        }
+
+        if (previousBikePointId.HasValue)
+        {
+            var point = await _context.Set<BikePoint>().FindAsync(previousBikePointId.Value);
+            point?.RemoveBicycle();
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(FleetAssembler.ToBicycleFromEntity(entity));
+    }
 
     /// <summary>DELETE /bicycles/{id}.</summary>
     /// <param name="id">Bicycle id.</param>

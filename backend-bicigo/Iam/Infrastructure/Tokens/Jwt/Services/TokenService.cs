@@ -1,8 +1,8 @@
-using System.Security.Claims;
 using System.Text;
 using backend_bicigo.Iam.Application.Internal.OutboundServices;
 using backend_bicigo.Iam.Domain.Model.Aggregates;
 using backend_bicigo.Iam.Infrastructure.Tokens.Jwt.Configuration;
+using backend_bicigo.Shared.Application.Security;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -10,62 +10,66 @@ using Microsoft.IdentityModel.Tokens;
 namespace backend_bicigo.Iam.Infrastructure.Tokens.Jwt.Services;
 
 /// <summary>
-///     JWT token service. Same scope as learning-center-platform:
-///     HS256, sid + name claims, 7-day expiry, no issuer/audience, no roles, no refresh tokens.
+///     Issues and validates JWTs (HS256). Claims: sub (user id), email, name and role
+///     (USER / OPERATOR / ADMIN) — same contract as StockIA's TokenServiceImpl.
+///     No issuer/audience and no refresh tokens (same scope as StockIA and learning-center-platform).
 /// </summary>
 public class TokenService(IOptions<TokenSettings> tokenSettings) : ITokenService
 {
     private readonly TokenSettings _tokenSettings = tokenSettings.Value;
+
+    /// <summary>
+    ///     Validation rules shared by this service and the JwtBearer middleware, so a token is
+    ///     validated exactly the same way everywhere.
+    /// </summary>
+    /// <param name="settings">Token settings.</param>
+    public static TokenValidationParameters CreateValidationParameters(TokenSettings settings) => new()
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = CreateSigningKey(settings),
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        RequireExpirationTime = true,
+        ClockSkew = TimeSpan.Zero,
+        NameClaimType = BiciGoClaimNames.Name,
+        RoleClaimType = BiciGoClaimNames.Role
+    };
 
     /// <inheritdoc />
     public string GenerateToken(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        var key = Encoding.UTF8.GetBytes(_tokenSettings.Secret);
+        var now = DateTime.UtcNow;
         var tokenDescriptor = new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity(new[]
+            Claims = new Dictionary<string, object>
             {
-                new Claim(ClaimTypes.Sid, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Username)
-            }),
-            Expires = DateTime.UtcNow.AddDays(7),
-            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+                [BiciGoClaimNames.UserId] = user.Id.ToString(),
+                [BiciGoClaimNames.Email] = user.Email,
+                [BiciGoClaimNames.Name] = user.Username,
+                [BiciGoClaimNames.Role] = user.Role
+            },
+            IssuedAt = now,
+            NotBefore = now,
+            Expires = now.AddDays(_tokenSettings.ExpirationInDays),
+            SigningCredentials = new SigningCredentials(CreateSigningKey(_tokenSettings), SecurityAlgorithms.HmacSha256)
         };
 
         return new JsonWebTokenHandler().CreateToken(tokenDescriptor);
     }
 
     /// <inheritdoc />
-    public async Task<int?> ValidateToken(string token)
+    public async Task<AuthenticatedUser?> ValidateToken(string token)
     {
-        if (string.IsNullOrEmpty(token)) return null;
+        if (string.IsNullOrWhiteSpace(token)) return null;
 
-        var tokenHandler = new JsonWebTokenHandler();
-        var key = Encoding.UTF8.GetBytes(_tokenSettings.Secret);
-
-        try
-        {
-            var tokenValidationResult = await tokenHandler.ValidateTokenAsync(token, new TokenValidationParameters
-            {
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(key),
-                ValidateIssuer = false,
-                ValidateAudience = false,
-                ValidateLifetime = true,
-                ClockSkew = TimeSpan.Zero
-            });
-
-            if (!tokenValidationResult.IsValid) return null;
-
-            var jwtToken = (JsonWebToken)tokenValidationResult.SecurityToken;
-            var sid = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Sid)?.Value;
-            return int.TryParse(sid, out var userId) ? userId : null;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
+        var result = await new JsonWebTokenHandler().ValidateTokenAsync(token, CreateValidationParameters(_tokenSettings));
+        return result.IsValid ? AuthenticatedUser.FromClaims(result.ClaimsIdentity.Claims) : null;
     }
+
+    private static SymmetricSecurityKey CreateSigningKey(TokenSettings settings) =>
+        new(Encoding.UTF8.GetBytes(settings.Secret));
 }

@@ -14,6 +14,7 @@ public static class AuthenticatedUserResourceFromEntityAssembler
         Id = entity.Id,
         Email = entity.Email,
         Username = entity.Username,
+        Role = entity.Role,
         Token = token
     };
 }

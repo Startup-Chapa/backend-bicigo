@@ -14,6 +14,9 @@ public sealed class AuthenticatedUserResource
     /// <summary>Display name.</summary>
     public string Username { get; set; } = string.Empty;
 
-    /// <summary>Signed JWT bearer token.</summary>
+    /// <summary>Role USER|OPERATOR|ADMIN (also inside the token as the "role" claim).</summary>
+    public string Role { get; set; } = string.Empty;
+
+    /// <summary>Signed JWT bearer token. Send it as "Authorization: Bearer &lt;token&gt;".</summary>
     public string Token { get; set; } = string.Empty;
 }
